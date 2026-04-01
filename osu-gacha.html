@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>osu!mapgacha</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF66AA;
+    --pink-glow: rgba(255,102,170,0.4);
+    --legendary: #FFD84D;
+    --legendary-glow: rgba(255,216,77,0.5);
+    --rare: #CC55FF;
+    --rare-glow: rgba(204,85,255,0.4);
+    --uncommon: #55BBFF;
+    --uncommon-glow: rgba(85,187,255,0.3);
+    --common: #AAAACC;
+    --bg: #080810;
+    --surface: #10101E;
+    --surface2: #181828;
+    --text: #E8E8F0;
+    --muted: #6666AA;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255,102,170,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(100,60,200,0.06) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,20,0.8) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,102,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,102,170,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 50px 20px 30px;
+    position: relative;
+  }
+
+  .logo {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .logo .osu { color: var(--pink); text-shadow: 0 0 30px var(--pink-glow); }
+  .logo .rest { color: var(--text); }
+  .logo .accent { color: var(--pink); }
+
+  .tagline {
+    margin-top: 10px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* CURRENCY */
+  .currency-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.9rem;
+  }
+
+  .currency {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid rgba(255,102,170,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+  }
+
+  .currency-icon { font-size: 1.1rem; }
+  .currency-amount { color: var(--pink); font-weight: 700; }
+  .currency-label { color: var(--muted); font-size: 0.7rem; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin: 24px 0 30px;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid rgba(255,102,170,0.1);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--pink);
+    color: white;
+    box-shadow: 0 0 20px var(--pink-glow);
+  }
+
+  /* RATES INFO */
+  .rates {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .rate-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .rate-badge.legendary { border-color: var(--legendary); color: var(--legendary); background: rgba(255,216,77,0.08); }
+  .rate-badge.rare { border-color: var(--rare); color: var(--rare); background: rgba(204,85,255,0.08); }
+  .rate-badge.uncommon { border-color: var(--uncommon); color: var(--uncommon); background: rgba(85,187,255,0.08); }
+  .rate-badge.common { border-color: var(--common); color: var(--common); background: rgba(170,170,204,0.08); }
+
+  /* PULL SECTION */
+  #pull-section {
+    text-align: center;
+  }
+
+  .pull-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .pull-btn {
+    position: relative;
+    border: none;
+    border-radius: 14px;
+    padding: 16px 36px;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    overflow: hidden;
+  }
+
+  .pull-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .pull-btn.x1 {
+    background: linear-gradient(135deg, #CC3377, var(--pink));
+    color: white;
+    box-shadow: 0 4px 24px rgba(255,102,170,0.4);
+  }
+
+  .pull-btn.x10 {
+    background: linear-gradient(135deg, #AA22CC, var(--rare));
+    color: white;
+    box-shadow: 0 4px 24px rgba(204,85,255,0.4);
+  }
+
+  .pull-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .pull-btn:active { transform: translateY(0); }
+  .pull-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .pull-cost {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    opacity: 0.8;
+    margin-top: 2px;
+    letter-spacing: 2px;
+  }
+
+  /* RESULT AREA */
+  #result-area {
+    margin-top: 40px;
+    min-height: 300px;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  /* CARDS */
+  .card-wrap {
+    perspective: 800px;
+  }
+
+  .card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    cursor: default;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  /* CARD BACK */
+  .card-back {
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,102,170,0.2);
+  }
+
+  .card-back-logo {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    font-size: 2rem;
+    color: var(--pink);
+    opacity: 0.3;
+    text-shadow: 0 0 20px var(--pink-glow);
+  }
+
+  /* CARD FRONT */
+  .card-front {
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-cover {
+    flex: 1;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    min-height: 0;
+  }
+
+  .card-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.9) 100%);
+  }
+
+  .card-cover-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    z-index: 0;
+  }
+
+  .card-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 10px;
+    z-index: 1;
+  }
+
+  .card-stars {
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .card-title {
+    font-weight: 700;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    color: white;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-mapper {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.55);
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-plays {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    margin-top: 4px;
+  }
+
+  /* Rarity borders/glows */
+  .rarity-legendary .card-front {
+    box-shadow: inset 0 0 0 2px var(--legendary), 0 0 20px var(--legendary-glow), 0 0 40px rgba(255,216,77,0.2);
+    border: 2px solid var(--legendary);
+  }
+  .rarity-legendary .card-stars { color: var(--legendary); }
+  .rarity-legendary .card-plays { color: var(--legendary); }
+
+  .rarity-rare .card-front {
+    box-shadow: inset 0 0 0 2px var(--rare), 0 0 16px var(--rare-glow);
+    border: 2px solid var(--rare);
+  }
+  .rarity-rare .card-stars { color: var(--rare); }
+  .rarity-rare .card-plays { color: var(--rare); }
+
+  .rarity-uncommon .card-front {
+    box-shadow: inset 0 0 0 2px var(--uncommon), 0 0 12px var(--uncommon-glow);
+    border: 2px solid var(--uncommon);
+  }
+  .rarity-uncommon .card-stars { color: var(--uncommon); }
+  .rarity-uncommon .card-plays { color: var(--uncommon); }
+
+  .rarity-common .card-front {
+    border: 2px solid rgba(170,170,204,0.3);
+  }
+  .rarity-common .card-stars { color: var(--common); }
+  .rarity-common .card-plays { color: var(--common); }
+
+  /* Legendary shimmer */
+  .rarity-legendary .card-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,216,77,0.15) 50%, transparent 70%);
+    animation: shimmer 2s infinite;
+    z-index: 1;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  /* COLLECTION */
+  #collection-section { display: none; }
+
+  .collection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: gap;
+  }
+
+  .collection-stats {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .collection-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+  }
+
+  .collection-card {
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 3/4;
+    position: relative;
+    border: 2px solid transparent;
+    transition: transform 0.2s;
+  }
+
+  .collection-card:hover { transform: translateY(-4px); }
+
+  .collection-card .card-cover {
+    height: 100%;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .collection-card .card-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.92) 100%);
+  }
+
+  .collection-card .card-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 8px;
+    z-index: 2;
+  }
+
+  .count-badge {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: rgba(0,0,0,0.7);
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: white;
+    z-index: 3;
+  }
+
+  .empty-collection {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-collection .big { font-size: 3rem; margin-bottom: 12px; }
+  .empty-collection p { font-family: 'Space Mono', monospace; font-size: 0.8rem; }
+
+  /* SPLASH */
+  .splash-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,10,0.92);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .splash-overlay.show { opacity: 1; pointer-events: all; }
+
+  .splash-rarity {
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 8vw, 4rem);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    animation: splash-pulse 1s ease infinite alternate;
+  }
+
+  @keyframes splash-pulse {
+    from { text-shadow: 0 0 20px currentColor; }
+    to { text-shadow: 0 0 60px currentColor, 0 0 100px currentColor; }
+  }
+
+  .splash-card {
+    width: min(260px, 60vw);
+    aspect-ratio: 3/4;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    animation: splash-in 0.5s cubic-bezier(0.2, 0, 0, 1.4) forwards;
+  }
+
+  @keyframes splash-in {
+    from { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .splash-card .card-cover {
+    height: 60%;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+  }
+
+  .splash-card .card-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.9) 100%);
+  }
+
+  .splash-card .card-info {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 14px;
+  }
+
+  .splash-card .card-title {
+    font-size: 0.9rem;
+  }
+
+  .splash-tap { color: var(--muted); font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 2px; margin-top: 10px; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* PARTICLES */
+  .particle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 50;
+    animation: particle-fly 1.2s ease-out forwards;
+  }
+
+  @keyframes particle-fly {
+    from { transform: translate(0,0) scale(1); opacity: 1; }
+    to { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid rgba(255,102,170,0.3);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* PITY */
+  .pity-bar-wrap {
+    margin: 20px auto 0;
+    max-width: 340px;
+    text-align: left;
+  }
+
+  .pity-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .pity-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255,102,170,0.1);
+  }
+
+  .pity-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pink), var(--legendary));
+    border-radius: 4px;
+    transition: width 0.5s;
+  }
+
+  @media (max-width: 600px) {
+    .result-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+    .collection-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">
+      <span class="osu">osu!</span><span class="rest">map</span><span class="accent">gacha</span>
+    </div>
+    <div class="tagline">collect your favourite beatmaps</div>
+  </header>
+
+  <div class="currency-bar">
+    <div class="currency">
+      <span class="currency-icon">🎵</span>
+      <span class="currency-amount" id="coins">100</span>
+      <span class="currency-label">osu!coins</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('pull')">Pull</button>
+    <button class="tab" onclick="showTab('collection')">Collection</button>
+  </div>
+
+  <!-- PULL SECTION -->
+  <div id="pull-section">
+    <div class="rates">
+      <span class="rate-badge legendary">★★★★ Legendary 3% — 15M+ plays</span>
+      <span class="rate-badge rare">★★★ Rare 12% — 5M+ plays</span>
+      <span class="rate-badge uncommon">★★ Uncommon 30% — 1M+ plays</span>
+      <span class="rate-badge common">★ Common 55% — &lt;1M plays</span>
+    </div>
+
+    <div class="pull-buttons">
+      <button class="pull-btn x1" id="btn-x1" onclick="doPull(1)">
+        ✦ 1x Pull
+        <span class="pull-cost">10 osu!coins</span>
+      </button>
+      <button class="pull-btn x10" id="btn-x10" onclick="doPull(10)">
+        ✦✦ 10x Pull
+        <span class="pull-cost">90 osu!coins — guaranteed ★★★+</span>
+      </button>
+    </div>
+
+    <div class="pity-bar-wrap">
+      <div class="pity-label">
+        <span>Pity meter (guaranteed Legendary)</span>
+        <span id="pity-count">0/80</span>
+      </div>
+      <div class="pity-track">
+        <div class="pity-fill" id="pity-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div id="result-area"></div>
+  </div>
+
+  <!-- COLLECTION SECTION -->
+  <div id="collection-section">
+    <div class="collection-header">
+      <div>
+        <h2 style="font-size:1.1rem;font-weight:700">Your Collection</h2>
+        <div class="collection-stats" id="collection-stats">0 cards collected</div>
+      </div>
+    </div>
+    <div id="collection-grid" class="collection-grid">
+      <div class="empty-collection">
+        <div class="big">🎵</div>
+        <p>No maps yet.<br>Pull to start collecting!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SPLASH OVERLAY -->
+<div class="splash-overlay" id="splash" onclick="closeSplash()">
+  <div class="splash-rarity" id="splash-rarity"></div>
+  <div class="splash-card" id="splash-card">
+    <div class="card-cover" id="splash-cover"></div>
+    <div class="card-info">
+      <div class="card-stars" id="splash-stars"></div>
+      <div class="card-title" id="splash-title"></div>
+      <div class="card-mapper" id="splash-mapper"></div>
+      <div class="card-plays" id="splash-plays"></div>
+    </div>
+  </div>
+  <div class="splash-tap">tap anywhere to continue</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === MAP DATABASE ===
+const MAPS = [
+  // ★★★★ LEGENDARY — 15M+ plays
+  { id: 53576,  title: "FREEDOM DiVE", artist: "xi", mapper: "Blue Dragon", plays: "28.4M", rarity: "legendary", diff: "FOUR DIMENSIONS", sr: 8.98 },
+  { id: 43626,  title: "Through the Fire and Flames", artist: "DragonForce", mapper: "Lesjuh", plays: "21.2M", rarity: "legendary", diff: "Legend", sr: 8.82 },
+  { id: 96138,  title: "Terminal", artist: "Renard", mapper: "grumd", plays: "18.1M", rarity: "legendary", diff: "Pishifat's Extra", sr: 7.45 },
+  { id: 241526, title: "Crystallized", artist: "Camellia", mapper: "Smoothie World", plays: "16.8M", rarity: "legendary", diff: "MASTER", sr: 8.53 },
+  { id: 129891, title: "I", artist: "LeaF", mapper: "Fort", plays: "15.5M", rarity: "legendary", diff: "Parachute's Extra", sr: 8.17 },
+  { id: 292476, title: "Blue Zenith", artist: "xi", mapper: "fartownik", plays: "17.3M", rarity: "legendary", diff: "FOUR DIMENSIONS", sr: 7.97 },
+  { id: 211704, title: "The Big Black", artist: "The Quick Brown Fox", mapper: "Blue Dragon", plays: "15.9M", rarity: "legendary", diff: "WHO'S AFRAID OF THE BIG BLACK", sr: 8.36 },
+
+  // ★★★ RARE — 5M–15M plays
+  { id: 292060, title: "Only My Railgun", artist: "fripSide", mapper: "Lunarsong", plays: "12.3M", rarity: "rare", diff: "Extra", sr: 5.88 },
+  { id: 173461, title: "Bonfire", artist: "Knife Party", mapper: "ztrot", plays: "9.7M", rarity: "rare", diff: "Burn", sr: 5.43 },
+  { id: 668500, title: "Bangin' Burst", artist: "Camellia", mapper: "Smoothie World", plays: "7.2M", rarity: "rare", diff: "ULTRA MEGA SUPER EXTREME", sr: 7.12 },
+  { id: 45600,  title: "Suck My Kiss", artist: "Red Hot Chili Peppers", mapper: "HopelessPlayer", plays: "8.1M", rarity: "rare", diff: "ktgster's Expert", sr: 5.77 },
+  { id: 272509, title: "overdose", artist: "Camellia", mapper: "RLC", plays: "6.4M", rarity: "rare", diff: "Extra", sr: 6.88 },
+  { id: 150945, title: "Goldrop", artist: "FELT", mapper: "Irreversible", plays: "7.8M", rarity: "rare", diff: "Insane", sr: 5.21 },
+  { id: 366581, title: "Centipede", artist: "Knife Party", mapper: "ztrot", plays: "6.9M", rarity: "rare", diff: "Insane", sr: 5.34 },
+  { id: 39189,  title: "Angel Dust (Extended)", artist: "Furries in a Blender", mapper: "Blue Dragon", plays: "5.8M", rarity: "rare", diff: "Extreme", sr: 6.23 },
+  { id: 112785, title: "Fastest Crash", artist: "Camellia feat. Nanahira", mapper: "Regou", plays: "6.1M", rarity: "rare", diff: "Extra", sr: 6.45 },
+  { id: 271018, title: "Spectral vs. Irrlicht", artist: "Camellia", mapper: "ProfessionalBox", plays: "5.2M", rarity: "rare", diff: "Giga Collab", sr: 7.01 },
+
+  // ★★ UNCOMMON — 1M–5M plays
+  { id: 48784,  title: "Ievan Polkka", artist: "Hatsune Miku", mapper: "Sushi", plays: "4.8M", rarity: "uncommon", diff: "Hard", sr: 3.21 },
+  { id: 79498,  title: "Harumachi Clover", artist: "hakkai (Arrange: 6y0uha6)", mapper: "Sotarks", plays: "3.2M", rarity: "uncommon", diff: "Expert", sr: 5.72 },
+  { id: 388552, title: "Koibumi Natsubiyori", artist: "IOSYS", mapper: "Mafiamaster", plays: "1.9M", rarity: "uncommon", diff: "Expert", sr: 4.18 },
+  { id: 512953, title: "Witch Doctor", artist: "Jirachi", mapper: "Misure", plays: "2.7M", rarity: "uncommon", diff: "Extra", sr: 5.32 },
+  { id: 442326, title: "Bad Apple!! (whisper ver)", artist: "nomico feat. NayutalieN", mapper: "Garven", plays: "4.1M", rarity: "uncommon", diff: "Lunatic", sr: 4.66 },
+  { id: 226882, title: "Yomi yori Kikoyu", artist: "Foreground Eclipse", mapper: "Giralda", plays: "1.8M", rarity: "uncommon", diff: "Mayday", sr: 6.21 },
+  { id: 319473, title: "Make It Louder", artist: "Camellia", mapper: "Kibbleru", plays: "2.3M", rarity: "uncommon", diff: "Extra", sr: 5.89 },
+  { id: 345099, title: "Got More Reps?", artist: "Camellia", mapper: "handsome", plays: "3.7M", rarity: "uncommon", diff: "Extra", sr: 6.02 },
+  { id: 164728, title: "Hitorigoto", artist: "ClariS", mapper: "Sotarks", plays: "2.9M", rarity: "uncommon", diff: "insane", sr: 4.77 },
+  { id: 234455, title: "Night of Knights (Rave mix)", artist: "IOSYS", mapper: "alacat", plays: "1.4M", rarity: "uncommon", diff: "Extra", sr: 5.11 },
+  { id: 395096, title: "Night Sky", artist: "Mili", mapper: "Lanturn", plays: "3.4M", rarity: "uncommon", diff: "Extra", sr: 5.45 },
+  { id: 197536, title: "Kyouai Catastrophe", artist: "Ling tosite sigure", mapper: "Hollow Wings", plays: "1.2M", rarity: "uncommon", diff: "Celestial", sr: 5.98 },
+
+  // ★ COMMON — <1M plays
+  { id: 569839, title: "Rainy Day", artist: "Kuba Oms", mapper: "LMT", plays: "820K", rarity: "common", diff: "Memories", sr: 4.22 },
+  { id: 754903, title: "Kimi no Shiranai Monogatari", artist: "supercell", mapper: "Sotarks", plays: "740K", rarity: "common", diff: "Insane", sr: 4.55 },
+  { id: 601611, title: "Asu no Yozora Shoukaihan", artist: "Orangestar", mapper: "Plaudible", plays: "680K", rarity: "common", diff: "Extra", sr: 5.12 },
+  { id: 437683, title: "Memories of Summer", artist: "Various Artists", mapper: "EvilElvis", plays: "560K", rarity: "common", diff: "Extra", sr: 4.78 },
+  { id: 683916, title: "Renai Circulation", artist: "Kana Hanazawa", mapper: "Sotarks", plays: "910K", rarity: "common", diff: "Extra", sr: 5.01 },
+  { id: 715748, title: "World.execute(me);", artist: "Mili", mapper: "Asphyxia", plays: "780K", rarity: "common", diff: "Extra", sr: 5.33 },
+  { id: 594186, title: "Sayuri no Uta", artist: "Fukami Risa", mapper: "Monstrata", plays: "450K", rarity: "common", diff: "Extra", sr: 4.44 },
+  { id: 558518, title: "Hikari Nare", artist: "Hoshimachi Suisei", mapper: "CallieMango", plays: "390K", rarity: "common", diff: "Hard", sr: 3.88 },
+  { id: 762692, title: "Otome no Route wa Hitotsu Janai!", artist: "Reol", mapper: "Lasse", plays: "640K", rarity: "common", diff: "Extra", sr: 5.44 },
+  { id: 840964, title: "Rokuchounen to Ichiya Monogatari", artist: "syudou", mapper: "Yasaija", plays: "510K", rarity: "common", diff: "Expert", sr: 5.67 },
+  { id: 924234, title: "Aishite", artist: "DECO*27 feat. Hatsune Miku", mapper: "PaRaDogi", plays: "430K", rarity: "common", diff: "Extra", sr: 4.91 },
+  { id: 656951, title: "YO-KAI Disco", artist: "Kofi Boakye & Russell Velázquez", mapper: "Sotarks", plays: "370K", rarity: "common", diff: "Extra", sr: 5.22 },
+];
+
+const RARITY_CONFIG = {
+  legendary: { weight: 3,  stars: "★★★★", label: "LEGENDARY", color: "var(--legendary)", gradient: "linear-gradient(135deg,#AA7700,#FFD84D,#FFF0A0)" },
+  rare:      { weight: 12, stars: "★★★",  label: "RARE",      color: "var(--rare)",      gradient: "linear-gradient(135deg,#6600AA,#CC55FF,#EEA0FF)" },
+  uncommon:  { weight: 30, stars: "★★",   label: "UNCOMMON",  color: "var(--uncommon)",  gradient: "linear-gradient(135deg,#003388,#55BBFF,#A0DDFF)" },
+  common:    { weight: 55, stars: "★",    label: "COMMON",    color: "var(--common)",    gradient: "linear-gradient(135deg,#222244,#6666AA,#AAAACC)" },
+};
+
+// State
+let coins = 100;
+let pity = 0;
+let collection = {};
+let pullQueue = [];
+let currentSplashIdx = 0;
+
+function getCoverUrl(id) {
+  return `https://assets.ppy.sh/beatmaps/${id}/covers/cover.jpg`;
+}
+
+function rollRarity(guaranteeRare = false, guaranteeLegendary = false) {
+  if (guaranteeLegendary || pity >= 80) { pity = 0; return "legendary"; }
+  const pool = guaranteeRare
+    ? [{ r: "legendary", w: 5 }, { r: "rare", w: 40 }, { r: "uncommon", w: 55 }]
+    : Object.entries(RARITY_CONFIG).map(([r, c]) => ({ r, w: c.weight }));
+  const total = pool.reduce((s, p) => s + p.w, 0);
+  let rand = Math.random() * total;
+  for (const p of pool) { rand -= p.w; if (rand <= 0) return p.r; }
+  return "common";
+}
+
+function pickMap(rarity) {
+  const pool = MAPS.filter(m => m.rarity === rarity);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function doPull(count) {
+  const cost = count === 1 ? 10 : 90;
+  if (coins < cost) { showToast("Not enough osu!coins!"); return; }
+  coins -= cost;
+  document.getElementById("coins").textContent = coins;
+
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const guaranteeRare = count === 10 && i === count - 1 && !results.some(r => ["legendary","rare"].includes(r.rarity));
+    const rarity = rollRarity(false, false);
+    if (rarity !== "legendary") pity++;
+    const map = pickMap(rarity);
+    results.push({ ...map, rarity });
+    addToCollection(map);
+  }
+
+  updatePity();
+  updateButtons();
+  showResults(results);
+}
+
+function addToCollection(map) {
+  if (!collection[map.id]) collection[map.id] = { ...map, count: 0 };
+  collection[map.id].count++;
+  renderCollection();
+}
+
+function showResults(results) {
+  const area = document.getElementById("result-area");
+  area.innerHTML = "";
+
+  const grid = document.createElement("div");
+  grid.className = "result-grid";
+  area.appendChild(grid);
+
+  pullQueue = results;
+  currentSplashIdx = 0;
+
+  results.forEach((map, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = `card-wrap rarity-${map.rarity}`;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.animationDelay = `${i * 0.08}s`;
+
+    const cfg = RARITY_CONFIG[map.rarity];
+
+    card.innerHTML = `
+      <div class="card-face card-back">
+        <div class="card-back-logo">osu!</div>
+      </div>
+      <div class="card-face card-front">
+        <div class="card-cover" style="background-image:url('${getCoverUrl(map.id)}')">
+          <div class="card-cover-fallback" style="background:${cfg.gradient}"></div>
+        </div>
+        <div class="card-info">
+          <div class="card-stars">${cfg.stars}</div>
+          <div class="card-title">${map.artist} — ${map.title}</div>
+          <div class="card-mapper">mapped by ${map.mapper}</div>
+          <div class="card-plays">▶ ${map.plays} plays</div>
+        </div>
+      </div>
+    `;
+
+    wrap.appendChild(card);
+    grid.appendChild(wrap);
+
+    setTimeout(() => {
+      card.classList.add("flipped");
+      if (map.rarity === "legendary") spawnParticles(card, cfg.color);
+      if (i === 0 && results.length === 1) showSplash(map);
+    }, 300 + i * 180);
+  });
+
+  if (results.length > 1) {
+    setTimeout(() => showSplash(results[0]), 300 + results.length * 180 + 200);
+  }
+}
+
+function showSplash(map) {
+  const cfg = RARITY_CONFIG[map.rarity];
+  const el = document.getElementById("splash");
+  document.getElementById("splash-rarity").textContent = cfg.label;
+  document.getElementById("splash-rarity").style.color = cfg.color;
+  document.getElementById("splash-stars").textContent = cfg.stars;
+  document.getElementById("splash-stars").style.color = cfg.color;
+  document.getElementById("splash-title").textContent = `${map.artist} — ${map.title}`;
+  document.getElementById("splash-mapper").textContent = `mapped by ${map.mapper}`;
+  document.getElementById("splash-plays").textContent = `▶ ${map.plays} plays`;
+  document.getElementById("splash-plays").style.color = cfg.color;
+  document.getElementById("splash-cover").style.cssText = `background-image:url('${getCoverUrl(map.id)}'); background-size:cover; background-position:center; height:60%; position:relative;`;
+  document.getElementById("splash-card").style.cssText = `border: 3px solid ${cfg.color}; box-shadow: 0 0 40px ${cfg.color}66; width:min(260px,60vw); aspect-ratio:3/4; border-radius:18px; overflow:hidden; position:relative; animation: splash-in 0.5s cubic-bezier(0.2,0,0,1.4) forwards;`;
+  el.classList.add("show");
+}
+
+function closeSplash() {
+  currentSplashIdx++;
+  if (currentSplashIdx < pullQueue.length) {
+    document.getElementById("splash-card").style.animation = "none";
+    void document.getElementById("splash-card").offsetWidth;
+    document.getElementById("splash-card").style.animation = "";
+    showSplash(pullQueue[currentSplashIdx]);
+  } else {
+    document.getElementById("splash").classList.remove("show");
+    pullQueue = [];
+  }
+}
+
+function spawnParticles(el, color) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    const angle = (i / 20) * Math.PI * 2;
+    const dist = 60 + Math.random() * 80;
+    p.style.cssText = `left:${cx}px;top:${cy}px;background:${color};--tx:${Math.cos(angle)*dist}px;--ty:${Math.sin(angle)*dist}px;animation-delay:${Math.random()*0.2}s`;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+}
+
+function updatePity() {
+  const pct = (pity / 80) * 100;
+  document.getElementById("pity-fill").style.width = pct + "%";
+  document.getElementById("pity-count").textContent = `${pity}/80`;
+}
+
+function updateButtons() {
+  document.getElementById("btn-x1").disabled = coins < 10;
+  document.getElementById("btn-x10").disabled = coins < 90;
+}
+
+function showTab(tab) {
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", (i === 0 && tab === "pull") || (i === 1 && tab === "collection")));
+  document.getElementById("pull-section").style.display = tab === "pull" ? "" : "none";
+  document.getElementById("collection-section").style.display = tab === "collection" ? "" : "none";
+}
+
+function renderCollection() {
+  const grid = document.getElementById("collection-grid");
+  const stats = document.getElementById("collection-stats");
+  const items = Object.values(collection);
+
+  if (items.length === 0) {
+    grid.innerHTML = `<div class="empty-collection"><div class="big">🎵</div><p>No maps yet.<br>Pull to start collecting!</p></div>`;
+    stats.textContent = "0 cards collected";
+    return;
+  }
+
+  // Sort by rarity then plays
+  const rarityOrder = { legendary: 0, rare: 1, uncommon: 2, common: 3 };
+  items.sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]);
+
+  const total = items.reduce((s, i) => s + i.count, 0);
+  stats.textContent = `${items.length} unique maps · ${total} total pulled`;
+
+  grid.innerHTML = items.map(map => {
+    const cfg = RARITY_CONFIG[map.rarity];
+    return `
+      <div class="collection-card rarity-${map.rarity}" style="border-color:${cfg.color}55;" title="${map.artist} — ${map.title}">
+        ${map.count > 1 ? `<div class="count-badge">×${map.count}</div>` : ""}
+        <div class="card-cover" style="height:100%;background-image:url('${getCoverUrl(map.id)}');background-size:cover;background-position:center;position:relative;">
+          <div style="position:absolute;inset:0;background:${cfg.gradient};opacity:0.15;"></div>
+          <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 30%,rgba(0,0,0,0.92) 100%);"></div>
+          <div class="card-info" style="position:absolute;bottom:0;left:0;right:0;padding:8px;">
+            <div class="card-stars" style="color:${cfg.color};font-size:0.6rem;">${cfg.stars}</div>
+            <div class="card-title" style="font-size:0.68rem;">${map.artist} — ${map.title}</div>
+            <div class="card-mapper" style="font-size:0.58rem;color:rgba(255,255,255,0.5);">by ${map.mapper}</div>
+            <div class="card-plays" style="color:${cfg.color};font-size:0.58rem;">▶ ${map.plays}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// daily coin reward
+setInterval(() => {
+  coins += 10;
+  document.getElementById("coins").textContent = coins;
+  updateButtons();
+  showToast("+10 osu!coins for playing!");
+}, 30000);
+
+updateButtons();
+renderCollection();
+</script>
+</body>
+</html>
